@@ -1,0 +1,1814 @@
+{
+  "index_manifest": {
+    "model_name": "ViT-B-32",
+    "pretrained": "openai",
+    "device": "cpu",
+    "sample_fps": 1.0,
+    "tile_grid": 2,
+    "tile_overlap": 0.2,
+    "views_per_frame": 5,
+    "sampled_frames": 240,
+    "batch_size": 16,
+    "videos": [
+      {
+        "video_id": "V1",
+        "filename": "V1.mp4",
+        "fps": 30.0,
+        "frame_count": 1800,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0
+      },
+      {
+        "video_id": "V2",
+        "filename": "V2.mp4",
+        "fps": 30.0,
+        "frame_count": 1800,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0
+      },
+      {
+        "video_id": "V3",
+        "filename": "V3.mp4",
+        "fps": 30.0,
+        "frame_count": 1800,
+        "width": 1920,
+        "height": 1080,
+        "duration_s": 60.0
+      },
+      {
+        "video_id": "V4",
+        "filename": "V4.mp4",
+        "fps": 30.0,
+        "frame_count": 1800,
+        "width": 1920,
+        "height": 1072,
+        "duration_s": 60.0
+      }
+    ],
+    "indexing_time_s": 153.532,
+    "created_at": "2026-12-23T09:48:32.739108+00:00",
+    "total_frames": 1200,
+    "embedding_dim": 512,
+    "index_size_bytes": 2671739
+  },
+  "search_device": "cpu",
+  "mean_warm_latency_ms": 90.0,
+  "reject_enabled": true,
+  "min_entity_sim": 0.205,
+  "min_raw_score": 0.215,
+  "results": [
+    {
+      "id": "Q01",
+      "text": "Find the indoor waiting area with several rows of benches.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": null,
+        "weakest_phrase": null,
+        "checked_phrases": []
+      },
+      "latency_ms": 99.46,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 1410,
+          "time_s": 47.0,
+          "score": 0.28875,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 1320,
+          "time_s": 44.0,
+          "score": 0.288596,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 1170,
+          "time_s": 39.0,
+          "score": 0.288058,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 1260,
+          "time_s": 42.0,
+          "score": 0.286759,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 1110,
+          "time_s": 37.0,
+          "score": 0.284683,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "text": "Show a large white bus passing through the foreground of a parking lot.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.281214,
+        "weakest_phrase": "white bus",
+        "checked_phrases": [
+          "white bus"
+        ]
+      },
+      "latency_ms": 132.81,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V2",
+          "frame_index": 600,
+          "time_s": 20.0,
+          "score": 0.294213,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V2",
+          "frame_index": 540,
+          "time_s": 18.0,
+          "score": 0.29317,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V2",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.291406,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V2",
+          "frame_index": 450,
+          "time_s": 15.0,
+          "score": 0.288229,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V2",
+          "frame_index": 510,
+          "time_s": 17.0,
+          "score": 0.287611,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.290664,
+        "weakest_phrase": "someone riding a bicycle",
+        "checked_phrases": [
+          "someone riding a bicycle"
+        ]
+      },
+      "latency_ms": 110.44,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V2",
+          "frame_index": 1020,
+          "time_s": 34.0,
+          "score": 0.306034,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V2",
+          "frame_index": 960,
+          "time_s": 32.0,
+          "score": 0.297146,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V2",
+          "frame_index": 1050,
+          "time_s": 35.0,
+          "score": 0.295944,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V2",
+          "frame_index": 930,
+          "time_s": 31.0,
+          "score": 0.291269,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V2",
+          "frame_index": 990,
+          "time_s": 33.0,
+          "score": 0.287537,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "text": "Find a person seated on a pink or red bench near a window.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.220886,
+        "weakest_phrase": "red bench",
+        "checked_phrases": [
+          "a person seated",
+          "pink or",
+          "red bench"
+        ]
+      },
+      "latency_ms": 111.76,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 300,
+          "time_s": 10.0,
+          "score": 0.27423,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.272451,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 360,
+          "time_s": 12.0,
+          "score": 0.271943,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 1620,
+          "time_s": 54.0,
+          "score": 0.271826,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 330,
+          "time_s": 11.0,
+          "score": 0.271571,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.224052,
+        "weakest_phrase": "a pedestrian walking left",
+        "checked_phrases": [
+          "a pedestrian walking left"
+        ]
+      },
+      "latency_ms": 103.97,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V2",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.227708,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V2",
+          "frame_index": 600,
+          "time_s": 20.0,
+          "score": 0.221701,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V2",
+          "frame_index": 630,
+          "time_s": 21.0,
+          "score": 0.220393,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V2",
+          "frame_index": 1020,
+          "time_s": 34.0,
+          "score": 0.217418,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V2",
+          "frame_index": 540,
+          "time_s": 18.0,
+          "score": 0.215762,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.248665,
+        "weakest_phrase": "a camouflage-pattern backpack resting",
+        "checked_phrases": [
+          "a camouflage-pattern backpack resting",
+          "black bench"
+        ]
+      },
+      "latency_ms": 114.0,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 1620,
+          "time_s": 54.0,
+          "score": 0.255134,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 1710,
+          "time_s": 57.0,
+          "score": 0.253442,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 1590,
+          "time_s": 53.0,
+          "score": 0.252978,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 1680,
+          "time_s": 56.0,
+          "score": 0.251299,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 1770,
+          "time_s": 59.0,
+          "score": 0.250986,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.236031,
+        "weakest_phrase": "a small red fire hydrant",
+        "checked_phrases": [
+          "a small red fire hydrant",
+          "red fire hydrant"
+        ]
+      },
+      "latency_ms": 117.42,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V2",
+          "frame_index": 1650,
+          "time_s": 55.0,
+          "score": 0.239499,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V2",
+          "frame_index": 720,
+          "time_s": 24.0,
+          "score": 0.237873,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V2",
+          "frame_index": 660,
+          "time_s": 22.0,
+          "score": 0.237355,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V2",
+          "frame_index": 690,
+          "time_s": 23.0,
+          "score": 0.237152,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V2",
+          "frame_index": 630,
+          "time_s": 21.0,
+          "score": 0.236666,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.20747,
+        "weakest_phrase": "silver drink dispensers",
+        "checked_phrases": [
+          "the silver drink dispensers",
+          "silver drink dispensers"
+        ]
+      },
+      "latency_ms": 120.73,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V3",
+          "frame_index": 510,
+          "time_s": 17.0,
+          "score": 0.28881,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V3",
+          "frame_index": 750,
+          "time_s": 25.0,
+          "score": 0.287493,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V3",
+          "frame_index": 1260,
+          "time_s": 42.0,
+          "score": 0.285963,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V3",
+          "frame_index": 1410,
+          "time_s": 47.0,
+          "score": 0.285684,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V3",
+          "frame_index": 1500,
+          "time_s": 50.0,
+          "score": 0.283849,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "text": "Find the orange snack packets on a folding table near lockers.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.243932,
+        "weakest_phrase": "orange snack packets",
+        "checked_phrases": [
+          "the orange snack packets",
+          "orange snack packets"
+        ]
+      },
+      "latency_ms": 111.11,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V4",
+          "frame_index": 1530,
+          "time_s": 51.0,
+          "score": 0.304512,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V4",
+          "frame_index": 600,
+          "time_s": 20.0,
+          "score": 0.303722,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V4",
+          "frame_index": 1740,
+          "time_s": 58.0,
+          "score": 0.302943,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V4",
+          "frame_index": 720,
+          "time_s": 24.0,
+          "score": 0.302547,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V4",
+          "frame_index": 60,
+          "time_s": 2.0,
+          "score": 0.302407,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.213568,
+        "weakest_phrase": "red top",
+        "checked_phrases": [
+          "red top"
+        ]
+      },
+      "latency_ms": 71.98,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V3",
+          "frame_index": 990,
+          "time_s": 33.0,
+          "score": 0.309861,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V3",
+          "frame_index": 1170,
+          "time_s": 39.0,
+          "score": 0.309774,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V3",
+          "frame_index": 1290,
+          "time_s": 43.0,
+          "score": 0.308902,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V3",
+          "frame_index": 0,
+          "time_s": 0.0,
+          "score": 0.308803,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V3",
+          "frame_index": 450,
+          "time_s": 15.0,
+          "score": 0.308479,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.24094,
+        "weakest_phrase": "green shoes",
+        "checked_phrases": [
+          "black jacket",
+          "green shoes"
+        ]
+      },
+      "latency_ms": 73.65,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 150,
+          "time_s": 5.0,
+          "score": 0.288074,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 1740,
+          "time_s": 58.0,
+          "score": 0.286373,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 510,
+          "time_s": 17.0,
+          "score": 0.283518,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 120,
+          "time_s": 4.0,
+          "score": 0.283288,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 540,
+          "time_s": 18.0,
+          "score": 0.282935,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.206219,
+        "weakest_phrase": "light blue reaching",
+        "checked_phrases": [
+          "light blue reaching"
+        ]
+      },
+      "latency_ms": 72.75,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V3",
+          "frame_index": 240,
+          "time_s": 8.0,
+          "score": 0.308097,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V3",
+          "frame_index": 900,
+          "time_s": 30.0,
+          "score": 0.307759,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V3",
+          "frame_index": 210,
+          "time_s": 7.0,
+          "score": 0.307256,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V3",
+          "frame_index": 180,
+          "time_s": 6.0,
+          "score": 0.306504,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V3",
+          "frame_index": 480,
+          "time_s": 16.0,
+          "score": 0.306254,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.234776,
+        "weakest_phrase": "blue shirt",
+        "checked_phrases": [
+          "blue shirt"
+        ]
+      },
+      "latency_ms": 65.38,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V4",
+          "frame_index": 1740,
+          "time_s": 58.0,
+          "score": 0.294307,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V4",
+          "frame_index": 1560,
+          "time_s": 52.0,
+          "score": 0.293663,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V4",
+          "frame_index": 1290,
+          "time_s": 43.0,
+          "score": 0.292122,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V4",
+          "frame_index": 1260,
+          "time_s": 42.0,
+          "score": 0.290618,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V4",
+          "frame_index": 1530,
+          "time_s": 51.0,
+          "score": 0.290501,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "text": "Show a cyclist riding across the wooden floor of the gym.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.240344,
+        "weakest_phrase": "a cyclist riding",
+        "checked_phrases": [
+          "a cyclist riding"
+        ]
+      },
+      "latency_ms": 60.91,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V3",
+          "frame_index": 1350,
+          "time_s": 45.0,
+          "score": 0.290207,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V3",
+          "frame_index": 1320,
+          "time_s": 44.0,
+          "score": 0.288796,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V3",
+          "frame_index": 1380,
+          "time_s": 46.0,
+          "score": 0.288046,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V3",
+          "frame_index": 30,
+          "time_s": 1.0,
+          "score": 0.285418,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V3",
+          "frame_index": 1290,
+          "time_s": 43.0,
+          "score": 0.283839,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+      "status": "NOT_FOUND",
+      "verification": {
+        "accepted": false,
+        "reason": "weakest_phrase='the small freestanding sign' sim=0.1881 < min_entity_sim=0.2050",
+        "min_entity_sim": 0.188127,
+        "weakest_phrase": "the small freestanding sign",
+        "checked_phrases": [
+          "the small freestanding sign",
+          "black pole"
+        ]
+      },
+      "latency_ms": 67.67,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V4",
+          "frame_index": 390,
+          "time_s": 13.0,
+          "score": 0.260808,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V4",
+          "frame_index": 480,
+          "time_s": 16.0,
+          "score": 0.257101,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V4",
+          "frame_index": 330,
+          "time_s": 11.0,
+          "score": 0.254576,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.254375,
+          "region": "tile_r1_c0",
+          "bbox": [
+            0.0,
+            0.4,
+            0.6,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V4",
+          "frame_index": 0,
+          "time_s": 0.0,
+          "score": 0.254321,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "text": "Find a bright yellow school bus driving past the parked cars.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.24525,
+        "weakest_phrase": "bright yellow school bus",
+        "checked_phrases": [
+          "a bright yellow school bus driving",
+          "bright yellow school bus"
+        ]
+      },
+      "latency_ms": 70.47,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V2",
+          "frame_index": 630,
+          "time_s": 21.0,
+          "score": 0.274425,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V2",
+          "frame_index": 1710,
+          "time_s": 57.0,
+          "score": 0.273237,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V2",
+          "frame_index": 1200,
+          "time_s": 40.0,
+          "score": 0.273146,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V2",
+          "frame_index": 1260,
+          "time_s": 42.0,
+          "score": 0.272739,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V2",
+          "frame_index": 1290,
+          "time_s": 43.0,
+          "score": 0.272558,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.223789,
+        "weakest_phrase": "light top",
+        "checked_phrases": [
+          "a light-colored handbag",
+          "light top",
+          "black bench"
+        ]
+      },
+      "latency_ms": 70.52,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 1620,
+          "time_s": 54.0,
+          "score": 0.286808,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 1170,
+          "time_s": 39.0,
+          "score": 0.284411,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 1590,
+          "time_s": 53.0,
+          "score": 0.281291,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 1740,
+          "time_s": 58.0,
+          "score": 0.280707,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 1710,
+          "time_s": 57.0,
+          "score": 0.276927,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+      "status": "NOT_FOUND",
+      "verification": {
+        "accepted": false,
+        "reason": "weakest_phrase='bright yellow motorcycle helmet' sim=0.1718 < min_entity_sim=0.2050",
+        "min_entity_sim": 0.171797,
+        "weakest_phrase": "bright yellow motorcycle helmet",
+        "checked_phrases": [
+          "bright yellow motorcycle helmet"
+        ]
+      },
+      "latency_ms": 75.13,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V4",
+          "frame_index": 1770,
+          "time_s": 59.0,
+          "score": 0.306556,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V4",
+          "frame_index": 930,
+          "time_s": 31.0,
+          "score": 0.305286,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V4",
+          "frame_index": 1680,
+          "time_s": 56.0,
+          "score": 0.304763,
+          "region": "global",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V4",
+          "frame_index": 1710,
+          "time_s": 57.0,
+          "score": 0.302914,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V4",
+          "frame_index": 1740,
+          "time_s": 58.0,
+          "score": 0.302242,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+      "status": "FOUND",
+      "verification": {
+        "accepted": true,
+        "reason": "passed",
+        "min_entity_sim": 0.244088,
+        "weakest_phrase": "an exchange",
+        "checked_phrases": [
+          "an exchange"
+        ]
+      },
+      "latency_ms": 74.8,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V4",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.262316,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V4",
+          "frame_index": 600,
+          "time_s": 20.0,
+          "score": 0.260055,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V4",
+          "frame_index": 720,
+          "time_s": 24.0,
+          "score": 0.257193,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V4",
+          "frame_index": 630,
+          "time_s": 21.0,
+          "score": 0.256797,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V4",
+          "frame_index": 540,
+          "time_s": 18.0,
+          "score": 0.256755,
+          "region": "tile_r1_c1",
+          "bbox": [
+            0.4,
+            0.4,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+      "status": "NOT_FOUND",
+      "verification": {
+        "accepted": false,
+        "reason": "weakest_phrase='a red bicycle parked' sim=0.1782 < min_entity_sim=0.2050",
+        "min_entity_sim": 0.178219,
+        "weakest_phrase": "a red bicycle parked",
+        "checked_phrases": [
+          "a red bicycle parked",
+          "red bicycle",
+          "pink bench"
+        ]
+      },
+      "latency_ms": 75.07,
+      "top_k": [
+        {
+          "rank": 1,
+          "video_id": "V1",
+          "frame_index": 1410,
+          "time_s": 47.0,
+          "score": 0.252557,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 2,
+          "video_id": "V1",
+          "frame_index": 1500,
+          "time_s": 50.0,
+          "score": 0.250896,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 3,
+          "video_id": "V1",
+          "frame_index": 1620,
+          "time_s": 54.0,
+          "score": 0.249674,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 4,
+          "video_id": "V1",
+          "frame_index": 30,
+          "time_s": 1.0,
+          "score": 0.249331,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        },
+        {
+          "rank": 5,
+          "video_id": "V1",
+          "frame_index": 1470,
+          "time_s": 49.0,
+          "score": 0.248288,
+          "region": "tile_r0_c0",
+          "bbox": [
+            0.0,
+            0.0,
+            0.6,
+            0.6
+          ]
+        }
+      ]
+    }
+  ]
+}

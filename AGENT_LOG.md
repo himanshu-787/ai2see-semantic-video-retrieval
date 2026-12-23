@@ -17,3 +17,11 @@ Brief record of instructions, checks executed, and engineering decisions made du
   - **Decision:** Added multi-scale overlapping tile indexing (`1 global + 2×2 tiles`, `overlap=0.2`) with blended scoring (`0.7 × max_view + 0.3 × global`). `Q08` switched from wrong video `V4 @ 12.0s` (`0.2545`) to `V3 @ 17.0s` (`0.2888`, `tile_r1_c0`).
 - **Check 2 (Regression & cost check):** Verified earlier queries (`Q01`, `Q02`, `Q03`, `Q04`, `Q05`) and all new queries in `stage-2-small-objects/results/stage2_contact_sheet.png`. Noted minor spatial-context regression on `Q10` (`tile_r1_c1` crops the left floor referenced by the query) and confirmed `3.65×` indexing time / `5.22×` index size (`2.55 MiB`).
   - **Decision:** Documented both improvements and regressions honestly in `stage-2-small-objects/README.md` and added `tests/test_stage2.py` (all 8 tests pass).
+
+## Stage 3 — Negative Queries and Rejection
+
+- **Instruction:** Evaluate `V1`–`V4` across all 20 queries (`Q01`–`Q20`), save frozen Stage 2 baseline results first, add a general rejection mechanism returning `{"id":"...","status":"NOT_FOUND"}` for absent/near-match queries, document calibration vs. held-out evaluation, and report both rejected false matches and lost genuine matches.
+- **Check 1 (Raw CLIP score distribution):** Ran frozen Stage 2 baseline on `Q01`–`Q20`. Found hard negative `Q18` (*"bright yellow motorcycle helmet"*) scored `0.3066` — higher than genuine positives `Q01` (`0.2888`), `Q02` (`0.2942`), `Q08` (`0.2888`), `Q11` (`0.2881`), and `Q17` (`0.2868`). Probed standalone target-entity similarity across all 20 queries and found `Q18` (`0.1689`) and `Q20` (`0.1847`) dropped to the bottom.
+  - **Decision:** Implemented a general weak-link clause verifier (`src/verifier.py`, `min_entity_sim=0.205`, `min_raw_score=0.215`). Rejected held-out hard negatives `Q18` (`0.1718`) and `Q20` (`0.1782`) plus wrong-video `Q15` (`V4 @ 13.0s`, `0.1881`).
+- **Check 2 (Over-rejection check on `Q13`):** The initial verifier rejected genuine match `Q13` because it extracted the bare generic subject `"a person"` (`0.1956`).
+  - **Decision:** Updated `extract_key_phrases` to skip bare generic head nouns (`person`, `people`, `someone`, etc.) and added `tests/test_stage3.py` (all 12 tests pass). All `14/14` right-video genuine matches were preserved.

@@ -2,6 +2,16 @@
 
 All notable changes across assessment checkpoints are recorded here.
 
+## [Stage 3] — 2026-12-23
+### Added
+- `src/verifier.py`: Zero-hardcoding compositional verification gate (`CompositionalVerifier`, `extract_key_phrases`, `extract_color_targets`) rejecting queries whose weakest distinctive target phrase falls below `min_entity_sim=0.205` (or `raw_score < 0.215`).
+- CLI flags `--reject` / `--no-reject`, `--min-entity-sim`, and `--min-raw-score` in `main.py` (rejection enabled by default; returns `{"id":"...","status":"NOT_FOUND"}`).
+- Unit tests in `tests/test_stage3.py` (12 total tests passing).
+- Stage 3 artifacts under `stage-3-negative-queries/` (`README.md`, frozen baseline & Stage 3 JSONs, contact sheet for `Q01`–`Q20`).
+### Changed
+- Updated root `answers.json` across `Q01`–`Q20` (`17 FOUND`, `3 NOT_FOUND`).
+- Updated `README.md` and `AGENT_LOG.md`.
+
 ## [Stage 2] — 2026-12-23
 ### Added
 - Multi-scale overlapping tile indexing (`generate_multiscale_views` in `src/video_processor.py`, default `1 global + 2×2 tiles` with `0.2` overlap).

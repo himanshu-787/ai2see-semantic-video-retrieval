@@ -17,6 +17,7 @@ import numpy as np
 
 from src.clip_encoder import ClipEncoder
 from src.retrieval import load_queries, save_answers, search_index
+from src.verifier import CompositionalVerifier
 from src.video_index import FrameRecord, VideoIndex
 from src.video_processor import (
     discover_videos,
@@ -112,6 +113,17 @@ def cmd_index(args: argparse.Namespace) -> int:
     return 0
 
 
+def _find_view_embedding(index: VideoIndex, video_id: str, frame_index: int, region: str) -> np.ndarray:
+    """Look up the exact indexed embedding for a winning candidate view."""
+    for i, rec in enumerate(index.records):
+        if rec.video_id == video_id and rec.frame_index == frame_index and rec.region == region:
+            return index.embeddings[i]
+    for i, rec in enumerate(index.records):
+        if rec.video_id == video_id and rec.frame_index == frame_index:
+            return index.embeddings[i]
+    raise KeyError(f"View embedding not found for {(video_id, frame_index, region)}")
+
+
 def cmd_search(args: argparse.Namespace) -> int:
     """Load an existing index from disk and answer every query in ``args.queries``."""
     index = VideoIndex.load(args.index)
@@ -135,20 +147,69 @@ def cmd_search(args: argparse.Namespace) -> int:
         fusion=args.fusion,
         global_weight=args.global_weight,
     )
-    save_answers(results, args.out)
 
-    latencies = [r.latency_ms for r in results]
-    mean_latency = sum(latencies) / len(latencies) if latencies else 0.0
+    verifier = None
+    if args.reject:
+        verifier = CompositionalVerifier(
+            encoder=encoder,
+            min_entity_sim=args.min_entity_sim,
+            min_raw_score=args.min_raw_score,
+        )
+
+    answers_payload: list[dict] = []
+    verifications: list[dict] = []
+    n_found = 0
+    n_not_found = 0
 
     for res in results:
         best = res.best
-        print(
-            f"[search] {res.query.id}: {best.video_id} @ {best.time_s:.2f}s "
-            f"(score={best.score:.4f}, region={best.region}, {res.latency_ms:.1f} ms) | {res.query.text}"
-        )
+        if verifier is not None:
+            view_emb = _find_view_embedding(index, best.video_id, best.frame_index, best.region)
+            vr = verifier.verify(res.query.text, view_emb, best.score)
+            accepted = vr.accepted
+            verifications.append({
+                "accepted": vr.accepted,
+                "reason": vr.reason,
+                "min_entity_sim": round(vr.min_entity_sim, 6) if vr.min_entity_sim is not None else None,
+                "weakest_phrase": vr.weakest_phrase,
+                "checked_phrases": vr.checked_phrases,
+            })
+        else:
+            accepted = True
+            verifications.append({
+                "accepted": True,
+                "reason": "rejection_disabled",
+                "min_entity_sim": None,
+                "weakest_phrase": None,
+                "checked_phrases": [],
+            })
+
+        if accepted:
+            n_found += 1
+            answers_payload.append(res.to_answer_dict())
+            print(
+                f"[search] {res.query.id}: FOUND {best.video_id} @ {best.time_s:.2f}s "
+                f"(score={best.score:.4f}, region={best.region}, {res.latency_ms:.1f} ms) | {res.query.text}"
+            )
+        else:
+            n_not_found += 1
+            answers_payload.append({"id": res.query.id, "status": "NOT_FOUND"})
+            print(
+                f"[search] {res.query.id}: NOT_FOUND "
+                f"(top={best.video_id}@{best.time_s:.2f}s, score={best.score:.4f}, "
+                f"reason={verifications[-1]['reason']}) | {res.query.text}"
+            )
+
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(answers_payload, indent=2), encoding="utf-8")
+
+    latencies = [r.latency_ms for r in results]
+    mean_latency = sum(latencies) / len(latencies) if latencies else 0.0
     print(
-        f"[search] Wrote {len(results)} answers to {args.out} "
-        f"| mean warm latency={mean_latency:.1f} ms/query | fusion={args.fusion} | device={encoder.device}"
+        f"[search] Wrote {len(results)} answers ({n_found} FOUND, {n_not_found} NOT_FOUND) to {args.out} "
+        f"| mean warm retrieval latency={mean_latency:.1f} ms/query | fusion={args.fusion} "
+        f"| reject={args.reject} | device={encoder.device}"
     )
 
     if args.details_out:
@@ -156,14 +217,19 @@ def cmd_search(args: argparse.Namespace) -> int:
             "index_manifest": index.manifest,
             "search_device": encoder.device,
             "mean_warm_latency_ms": round(mean_latency, 2),
+            "reject_enabled": args.reject,
+            "min_entity_sim": args.min_entity_sim,
+            "min_raw_score": args.min_raw_score,
             "results": [
                 {
                     "id": res.query.id,
                     "text": res.query.text,
+                    "status": "FOUND" if ver["accepted"] else "NOT_FOUND",
+                    "verification": ver,
                     "latency_ms": round(res.latency_ms, 2),
                     "top_k": [c.to_dict() for c in res.candidates],
                 }
-                for res in results
+                for res, ver in zip(results, verifications)
             ],
         }
         details_path = Path(args.details_out)
@@ -272,6 +338,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=0.3,
         help="Weight on the global frame score when --fusion=blend (default: 0.3).",
+    )
+    p_search.add_argument(
+        "--reject",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable compositional negative-query rejection (default: enabled).",
+    )
+    p_search.add_argument(
+        "--min-entity-sim",
+        type=float,
+        default=0.205,
+        help="Minimum cosine similarity for the weakest extracted query phrase (default: 0.205).",
+    )
+    p_search.add_argument(
+        "--min-raw-score",
+        type=float,
+        default=0.215,
+        help="Minimum overall retrieval score to return FOUND (default: 0.215).",
     )
     p_search.add_argument(
         "--details-out",
