@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Assessment videos & raw media (keep original videos outside Git)
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.flv
+*.wmv
+data/videos/
+videos/
+
+# Model weights & caches
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+models/
+.cache/
+huggingface/
+
+# Generated indexes & large binary artifacts
+*.faiss
+*.index
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
