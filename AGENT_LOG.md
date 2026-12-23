@@ -25,3 +25,12 @@ Brief record of instructions, checks executed, and engineering decisions made du
   - **Decision:** Implemented a general weak-link clause verifier (`src/verifier.py`, `min_entity_sim=0.205`, `min_raw_score=0.215`). Rejected held-out hard negatives `Q18` (`0.1718`) and `Q20` (`0.1782`) plus wrong-video `Q15` (`V4 @ 13.0s`, `0.1881`).
 - **Check 2 (Over-rejection check on `Q13`):** The initial verifier rejected genuine match `Q13` because it extracted the bare generic subject `"a person"` (`0.1956`).
   - **Decision:** Updated `extract_key_phrases` to skip bare generic head nouns (`person`, `people`, `someone`, etc.) and added `tests/test_stage3.py` (all 12 tests pass). All `14/14` right-video genuine matches were preserved.
+
+## Stage 4 — Temporal Reasoning and Optimization
+
+- **Instruction:** Evaluate all 24 public queries (`all_public.json`), add temporal reasoning for `after`/`before` queries without hardcoding, optimize one measured bottleneck, run cold + 3 warm passes (median/p95, caching disclosed), include two timestamped failure analyses, and keep the Checkpoint 1 CLI contract.
+- **Suggestion changed/rejected (Color-contrast hard filter):** Considered enabling the competing-color contrast rejection (`extract_color_targets`, `color_margin_tol`) by default to catch `Q16` (*"yellow school bus"* vs. white bus).
+  - **Evidence & decision:** Empirical probe across `Q01`–`Q20` showed competing-color margins were noisy on genuine positives (`Q04`: `-0.0214`, `Q08`: `-0.0232`, `Q10`: `-0.0170`, `Q11`: `-0.0298`), so enabling a strict color cutoff would have caused widespread false rejections. Rejected it as a default gate and kept only the cleaner weak-link entity check.
+- **Suggestion accepted (Bounded LRU text-embedding cache):** Profiling 3 warm passes of `all_public.json` showed `227.9 ms` median / `346.0 ms` p95 per query on CPU, >99% spent in repeated CLIP text encoding.
+  - **Evidence & decision:** Added a bounded LRU cache (`OrderedDict`, `max_cache_size=1024`) in `ClipEncoder.encode_texts()`. Warm median dropped from `233.101 ms` to `0.964 ms` (`241.8×`), p95 from `367.067 ms` to `4.846 ms` (`75.7×`), with bit-exact identical embeddings.
+- **Temporal reasoning check:** `Q05` (*"after the bus and bicycle are gone"*) shifted from `V2 @ 19.00s` (bus present) to `V2 @ 56.00s` (post-bicycle pedestrian window). `Q24` landed in `V3 @ 55.00s`. Documented two honest failures (`Q22 @ V2 18.00s` narrowly rejected at `0.2017 < 0.2050`, and `Q23 @ V1 27.00s` cross-scene anchor dominance). All 15 unit tests pass.

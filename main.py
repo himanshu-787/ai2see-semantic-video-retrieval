@@ -17,6 +17,7 @@ import numpy as np
 
 from src.clip_encoder import ClipEncoder
 from src.retrieval import load_queries, save_answers, search_index
+from src.temporal import search_query_with_temporal
 from src.verifier import CompositionalVerifier
 from src.video_index import FrameRecord, VideoIndex
 from src.video_processor import (
@@ -136,17 +137,31 @@ def cmd_search(args: argparse.Namespace) -> int:
         model_name=model_name,
         pretrained=pretrained,
         device=args.device,
+        cache_enabled=args.text_cache,
     )
 
-    results = search_index(
-        index=index,
-        encoder=encoder,
-        queries=queries,
-        top_k=args.top_k,
-        warmup=True,
-        fusion=args.fusion,
-        global_weight=args.global_weight,
-    )
+    if args.temporal:
+        results = [
+            search_query_with_temporal(
+                index=index,
+                encoder=encoder,
+                query=q,
+                top_k=args.top_k,
+                fusion=args.fusion,
+                global_weight=args.global_weight,
+            )
+            for q in queries
+        ]
+    else:
+        results = search_index(
+            index=index,
+            encoder=encoder,
+            queries=queries,
+            top_k=args.top_k,
+            warmup=True,
+            fusion=args.fusion,
+            global_weight=args.global_weight,
+        )
 
     verifier = None
     if args.reject:
@@ -165,7 +180,8 @@ def cmd_search(args: argparse.Namespace) -> int:
         best = res.best
         if verifier is not None:
             view_emb = _find_view_embedding(index, best.video_id, best.frame_index, best.region)
-            vr = verifier.verify(res.query.text, view_emb, best.score)
+            verify_text = getattr(res, "verify_text", res.query.text)
+            vr = verifier.verify(verify_text, view_emb, best.score)
             accepted = vr.accepted
             verifications.append({
                 "accepted": vr.accepted,
@@ -356,6 +372,18 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=0.215,
         help="Minimum overall retrieval score to return FOUND (default: 0.215).",
+    )
+    p_search.add_argument(
+        "--temporal",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable temporal event-order reasoning for after/before queries (default: enabled).",
+    )
+    p_search.add_argument(
+        "--text-cache",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Enable bounded LRU text-embedding cache for repeated queries (default: enabled).",
     )
     p_search.add_argument(
         "--details-out",

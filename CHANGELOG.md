@@ -2,6 +2,17 @@
 
 All notable changes across assessment checkpoints are recorded here.
 
+## [Stage 4] — 2026-12-23
+### Added
+- `src/temporal.py`: General temporal event-order parser and per-clip scorer handling `after`, `before`, and compound `after ... are gone` queries without hardcoding.
+- Bounded in-memory LRU text-embedding cache (`max_cache_size=1024`) inside `ClipEncoder.encode_texts()` for repeated queries (`--text-cache` / `--no-text-cache`).
+- CLI flags `--temporal` / `--no-temporal` and `--text-cache` / `--no-text-cache` in `main.py`.
+- Unit tests in `tests/test_stage4.py` (15 total tests passing across all 4 stages).
+- Stage 4 report and raw benchmark JSONs under `stage-4-temporal-reasoning/` (`README.md`, `baseline_benchmark.json`, `final_uncached_benchmark.json`, `final_cached_benchmark.json`, `stage4_details.json`).
+### Changed
+- Updated root `answers.json` across all 24 public queries (`20 FOUND`, `4 NOT_FOUND`); `Q05` fixed (`V2 @ 19.0s → 56.0s`).
+- Updated `README.md` and `AGENT_LOG.md`.
+
 ## [Stage 3] — 2026-12-23
 ### Added
 - `src/verifier.py`: Zero-hardcoding compositional verification gate (`CompositionalVerifier`, `extract_key_phrases`, `extract_color_targets`) rejecting queries whose weakest distinctive target phrase falls below `min_entity_sim=0.205` (or `raw_score < 0.215`).

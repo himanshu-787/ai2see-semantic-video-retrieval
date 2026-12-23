@@ -12,7 +12,7 @@ This system indexes video archives once using multimodal CLIP embeddings and ans
 | **Stage 1** | Semantic video retrieval (baseline) | Completed (`stage-1-semantic-retrieval/README.md`) |
 | **Stage 2** | Small objects and interactions | Completed (`stage-2-small-objects/README.md`) |
 | **Stage 3** | Negative queries and rejection | Completed (`stage-3-negative-queries/README.md`) |
-| **Stage 4** | Temporal reasoning and optimization | Pending |
+| **Stage 4** | Temporal reasoning and optimization | Completed (`stage-4-temporal-reasoning/README.md`) |
 
 ## Quickstart
 
