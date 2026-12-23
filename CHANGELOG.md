@@ -2,6 +2,19 @@
 
 All notable changes across assessment checkpoints are recorded here.
 
+## [Stage 2] — 2026-12-23
+### Added
+- Multi-scale overlapping tile indexing (`generate_multiscale_views` in `src/video_processor.py`, default `1 global + 2×2 tiles` with `0.2` overlap).
+- Region-aware `FrameRecord` metadata (`region`, normalized `bbox`) with backward-compatible loading for Stage 1 indexes.
+- Frame-level multi-view score aggregation and deduplication (`aggregate_frame_scores` in `src/retrieval.py`, supporting `max` and `blend` modes; default `blend` with `global_weight=0.3`).
+- Optional CLI flags `--tile-grid`, `--tile-overlap`, `--fusion`, and `--global-weight` in `main.py` while preserving the Checkpoint 1 command interface.
+- Winning-tile bounding boxes on contact sheets and `build_before_after_comparison` in `src/visualization.py`.
+- Automated regression tests in `tests/test_stage2.py` (8 total tests passing).
+- Stage 2 artifacts under `stage-2-small-objects/` (`README.md`, baseline & Stage 2 JSONs, contact sheets, before/after comparison).
+### Changed
+- Updated root `answers.json` to Stage 2 multi-scale output across `V1`–`V4` and `Q01`–`Q13`.
+- Updated `README.md` and `AGENT_LOG.md`.
+
 ## [Stage 1] — 2026-12-23
 ### Added
 - Root CLI entrypoint `main.py` implementing the required `index` and `search` subcommands across separate processes.

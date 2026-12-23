@@ -48,6 +48,7 @@ huggingface/
 
 # Generated indexes & large binary artifacts
 index/
+index_*/
 *.faiss
 *.index
 *.npy

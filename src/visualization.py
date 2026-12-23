@@ -8,6 +8,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -25,8 +26,9 @@ def build_contact_sheet(
     videos_dir: str | Path,
     out_path: str | Path,
     cols: int = 3,
+    title_text: str = "AI2SEE — Best Retrieved Frame per Query",
 ) -> Path:
-    """Render a grid image showing the single best frame per query."""
+    """Render a grid image showing the single best frame per query (with winning tile box)."""
     if not results:
         raise ValueError("Cannot build contact sheet with zero results")
 
@@ -54,15 +56,29 @@ def build_contact_sheet(
 
         frame = extract_frame_at_time(video_path, best.time_s)
         ax.imshow(frame)
+        if best.region != "global" and best.bbox is not None:
+            fw, fh = frame.size
+            x1, y1, x2, y2 = best.bbox
+            rect = patches.Rectangle(
+                (x1 * fw, y1 * fh),
+                (x2 - x1) * fw,
+                (y2 - y1) * fh,
+                linewidth=2.4,
+                edgecolor="#00e676",
+                facecolor="none",
+            )
+            ax.add_patch(rect)
+
         ax.set_xticks([])
         ax.set_yticks([])
 
         wrapped_query = "\n".join(textwrap.wrap(res.query.text, width=48))
+        region_tag = f"  [{best.region}]" if best.region != "global" else ""
         title = (
             f"{res.query.id}  |  {best.video_id} @ {best.time_s:.2f}s  |  "
-            f"cosine={best.score:.4f}\n{wrapped_query}"
+            f"score={best.score:.4f}{region_tag}\n{wrapped_query}"
         )
-        ax.set_title(title, fontsize=9.5, loc="left", pad=8)
+        ax.set_title(title, fontsize=9.2, loc="left", pad=8)
 
         for spine in ax.spines.values():
             spine.set_edgecolor("#2c3e50")
@@ -71,17 +87,83 @@ def build_contact_sheet(
     for ax in axes_list[n:]:
         ax.set_axis_off()
 
-    fig.suptitle(
-        "AI2SEE Stage 1 — Best Retrieved Frame per Query (CLIP ViT-B-32, openai)",
-        fontsize=13,
-        fontweight="bold",
-        y=0.99,
-    )
-    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.suptitle(title_text, fontsize=13, fontweight="bold", y=0.995)
+    plt.tight_layout(rect=[0, 0, 1, 0.975])
 
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(target, dpi=140, bbox_inches="tight")
+    fig.savefig(target, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return target
+
+
+def build_before_after_comparison(
+    baseline_details: list[dict],
+    improved_details: list[dict],
+    videos_dir: str | Path,
+    out_path: str | Path,
+    query_ids: list[str] | None = None,
+) -> Path:
+    """Render side-by-side Stage 1 baseline vs Stage 2 multi-scale winning frames."""
+    video_map = _map_video_paths(videos_dir)
+    base_by_id = {d["id"]: d for d in baseline_details}
+    imp_by_id = {d["id"]: d for d in improved_details}
+    ids = query_ids if query_ids is not None else [d["id"] for d in improved_details]
+
+    rows = len(ids)
+    fig, axes = plt.subplots(rows, 2, figsize=(11.8, 3.6 * rows))
+    if rows == 1:
+        axes = np.array([axes])
+
+    for r_idx, qid in enumerate(ids):
+        b = base_by_id[qid]
+        im = imp_by_id[qid]
+        b_top = b["top_k"][0]
+        i_top = im["top_k"][0]
+        changed = (b_top["video_id"], b_top["time_s"]) != (i_top["video_id"], i_top["time_s"])
+
+        for c_idx, (top, label) in enumerate([(b_top, "BEFORE (Stage 1 global)"), (i_top, "AFTER (Stage 2 multi-scale)")]):
+            ax = axes[r_idx, c_idx]
+            frame = extract_frame_at_time(video_map[top["video_id"]], top["time_s"])
+            ax.imshow(frame)
+            region = top.get("region", "global")
+            bbox = top.get("bbox")
+            if region != "global" and bbox is not None:
+                fw, fh = frame.size
+                x1, y1, x2, y2 = bbox
+                rect = patches.Rectangle(
+                    (x1 * fw, y1 * fh),
+                    (x2 - x1) * fw,
+                    (y2 - y1) * fh,
+                    linewidth=2.4,
+                    edgecolor="#00e676",
+                    facecolor="none",
+                )
+                ax.add_patch(rect)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            border_color = "#e67e22" if changed and c_idx == 1 else "#2c3e50"
+            for spine in ax.spines.values():
+                spine.set_edgecolor(border_color)
+                spine.set_linewidth(2.0 if (changed and c_idx == 1) else 1.2)
+            region_str = f" [{region}]" if region != "global" else ""
+            ax.set_title(
+                f"{qid} {label}: {top['video_id']} @ {top['time_s']:.1f}s (score={top['score']:.4f}){region_str}",
+                fontsize=9.2,
+                loc="left",
+            )
+
+    fig.suptitle(
+        "Stage 1 Global Baseline vs. Stage 2 Multi-Scale Overlapping Tiles",
+        fontsize=13,
+        fontweight="bold",
+        y=0.995,
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.985])
+
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(target, dpi=125, bbox_inches="tight")
     plt.close(fig)
     return target
 

@@ -46,6 +46,68 @@ class SampledFrame:
     image: Image.Image
 
 
+@dataclass(frozen=True)
+class FrameView:
+    """A full-frame or cropped-tile view derived from a sampled frame."""
+
+    region: str
+    bbox: tuple[float, float, float, float]  # normalized (x1, y1, x2, y2) in [0, 1]
+    image: Image.Image
+
+
+def generate_multiscale_views(
+    image: Image.Image,
+    tile_grid: int = 2,
+    tile_overlap: float = 0.2,
+) -> list[FrameView]:
+    """Generate a global view plus optional overlapping ``tile_grid x tile_grid`` crops.
+
+    When ``tile_grid <= 0``, returns only the full global frame (Stage 1 behavior).
+    For ``tile_grid=2, tile_overlap=0.2``, produces 1 global view + 4 overlapping
+    tiles covering ``[0.0, 0.6]`` and ``[0.4, 1.0]`` along each axis so objects
+    near the center line are never split and each tile preserves ~2.8x more pixel
+    area after resizing to the CLIP input resolution.
+    """
+    views: list[FrameView] = [
+        FrameView(region="global", bbox=(0.0, 0.0, 1.0, 1.0), image=image)
+    ]
+    if tile_grid <= 0:
+        return views
+    if tile_grid == 1:
+        return views
+    if not (0.0 <= tile_overlap < 0.5):
+        raise ValueError(f"tile_overlap must be in [0.0, 0.5), got {tile_overlap}")
+
+    width, height = image.size
+    # Tile span in normalized coordinates so adjacent tiles overlap by tile_overlap.
+    step = (1.0 - tile_overlap) / (tile_grid - 1) if tile_grid > 1 else 1.0
+    span = min(1.0, 1.0 / tile_grid + tile_overlap * (1.0 - 1.0 / tile_grid))
+    # Guarantee full coverage with uniform spacing across [0, 1].
+    if tile_grid > 1:
+        span = max(span, 1.0 - step * (tile_grid - 1))
+        step = (1.0 - span) / (tile_grid - 1)
+
+    for row in range(tile_grid):
+        y1_n = round(row * step, 4)
+        y2_n = round(min(1.0, y1_n + span), 4)
+        y1 = int(round(y1_n * height))
+        y2 = int(round(y2_n * height))
+        for col in range(tile_grid):
+            x1_n = round(col * step, 4)
+            x2_n = round(min(1.0, x1_n + span), 4)
+            x1 = int(round(x1_n * width))
+            x2 = int(round(x2_n * width))
+            crop = image.crop((x1, y1, x2, y2))
+            views.append(
+                FrameView(
+                    region=f"tile_r{row}_c{col}",
+                    bbox=(x1_n, y1_n, x2_n, y2_n),
+                    image=crop,
+                )
+            )
+    return views
+
+
 def discover_videos(videos_dir: str | Path) -> list[Path]:
     """Return sorted list of supported video files inside ``videos_dir``."""
     root = Path(videos_dir)

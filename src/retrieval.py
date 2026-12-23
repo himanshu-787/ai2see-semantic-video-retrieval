@@ -31,15 +31,21 @@ class RetrievalCandidate:
     frame_index: int
     time_s: float
     score: float
+    region: str = "global"
+    bbox: tuple[float, float, float, float] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "rank": self.rank,
             "video_id": self.video_id,
             "frame_index": self.frame_index,
             "time_s": round(self.time_s, 3),
             "score": round(float(self.score), 6),
+            "region": self.region,
         }
+        if self.bbox is not None:
+            payload["bbox"] = [round(float(v), 4) for v in self.bbox]
+        return payload
 
 
 @dataclass(frozen=True)
@@ -84,14 +90,74 @@ def load_queries(queries_path: str | Path) -> list[QueryItem]:
     return items
 
 
+def aggregate_frame_scores(
+    index: VideoIndex,
+    view_scores: np.ndarray,
+    fusion: str = "max",
+    global_weight: float = 0.3,
+) -> list[dict[str, Any]]:
+    """Aggregate multiple view scores (global + tiles) into one score per frame.
+
+    ``fusion='max'`` picks the single highest-scoring view for each frame.
+    ``fusion='blend'`` computes ``(1 - global_weight) * best_tile + global_weight * global``
+    when both exist (falling back to the available score otherwise), balancing
+    small-object tile recall with whole-scene context.
+    """
+    if fusion not in {"max", "blend"}:
+        raise ValueError(f"Unsupported fusion mode: {fusion!r} (expected 'max' or 'blend')")
+
+    grouped: dict[tuple[str, int], dict[str, Any]] = {}
+    for rec, raw_score in zip(index.records, view_scores):
+        s = float(raw_score)
+        key = (rec.video_id, rec.frame_index)
+        entry = grouped.get(key)
+        if entry is None:
+            entry = {
+                "video_id": rec.video_id,
+                "frame_index": rec.frame_index,
+                "time_s": rec.time_s,
+                "global_score": None,
+                "best_tile_score": None,
+                "best_region": rec.region,
+                "best_bbox": rec.bbox,
+                "max_score": s,
+            }
+            grouped[key] = entry
+        else:
+            if s > entry["max_score"]:
+                entry["max_score"] = s
+                entry["best_region"] = rec.region
+                entry["best_bbox"] = rec.bbox
+
+        if rec.region == "global":
+            entry["global_score"] = s
+        else:
+            if entry["best_tile_score"] is None or s > entry["best_tile_score"]:
+                entry["best_tile_score"] = s
+
+    results: list[dict[str, Any]] = []
+    for entry in grouped.values():
+        g = entry["global_score"]
+        t = entry["best_tile_score"]
+        if fusion == "blend" and g is not None and t is not None:
+            score = (1.0 - global_weight) * max(g, t) + global_weight * g
+        else:
+            score = entry["max_score"]
+        entry["score"] = float(score)
+        results.append(entry)
+    return results
+
+
 def search_index(
     index: VideoIndex,
     encoder: ClipEncoder,
     queries: list[QueryItem],
     top_k: int = 5,
     warmup: bool = True,
+    fusion: str = "blend",
+    global_weight: float = 0.3,
 ) -> list[QueryResult]:
-    """Retrieve the top-K frames per query using exact cosine similarity.
+    """Retrieve the top-K unique frames per query using exact cosine similarity.
 
     Because both image and text embeddings are L2-normalized, the dot product
     ``q @ E.T`` equals the exact cosine similarity in ``[-1, 1]``. This score is
@@ -102,8 +168,6 @@ def search_index(
     if top_k < 1:
         raise ValueError(f"top_k must be >= 1, got {top_k}")
 
-    k = min(top_k, index.size)
-
     if warmup and queries:
         _ = encoder.encode_texts([queries[0].text])
 
@@ -111,25 +175,34 @@ def search_index(
     for query in queries:
         t0 = time.perf_counter()
         query_emb = encoder.encode_texts([query.text])[0]  # (D,)
-        scores = index.embeddings @ query_emb  # (N,) exact cosine similarity
-        top_indices = np.argsort(-scores)[:k]
+        view_scores = index.embeddings @ query_emb  # (N_views,) exact cosine similarity
+        frame_entries = aggregate_frame_scores(
+            index=index,
+            view_scores=view_scores,
+            fusion=fusion,
+            global_weight=global_weight,
+        )
+        ranked_entries = sorted(frame_entries, key=lambda e: -e["score"])
+        k = min(top_k, len(ranked_entries))
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
         candidates = [
             RetrievalCandidate(
                 rank=rank,
-                video_id=index.records[idx].video_id,
-                frame_index=index.records[idx].frame_index,
-                time_s=index.records[idx].time_s,
-                score=float(scores[idx]),
+                video_id=e["video_id"],
+                frame_index=e["frame_index"],
+                time_s=e["time_s"],
+                score=e["score"],
+                region=e["best_region"],
+                bbox=e["best_bbox"],
             )
-            for rank, idx in enumerate(top_indices, start=1)
+            for rank, e in enumerate(ranked_entries[:k], start=1)
         ]
         results.append(
             QueryResult(
                 query=query,
                 candidates=candidates,
-                all_scores=scores,
+                all_scores=np.array([e["score"] for e in frame_entries], dtype=np.float32),
                 latency_ms=elapsed_ms,
             )
         )

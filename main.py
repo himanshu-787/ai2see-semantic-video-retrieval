@@ -18,7 +18,12 @@ import numpy as np
 from src.clip_encoder import ClipEncoder
 from src.retrieval import load_queries, save_answers, search_index
 from src.video_index import FrameRecord, VideoIndex
-from src.video_processor import discover_videos, get_video_metadata, sample_video_frames
+from src.video_processor import (
+    discover_videos,
+    generate_multiscale_views,
+    get_video_metadata,
+    sample_video_frames,
+)
 from src.visualization import build_contact_sheet, build_similarity_timeline
 
 
@@ -35,6 +40,7 @@ def cmd_index(args: argparse.Namespace) -> int:
     all_embeddings: list[np.ndarray] = []
     all_records: list[FrameRecord] = []
     video_summaries: list[dict] = []
+    total_sampled_frames = 0
 
     for video_path in video_paths:
         meta = get_video_metadata(video_path)
@@ -44,15 +50,33 @@ def cmd_index(args: argparse.Namespace) -> int:
             print(f"[warn] No frames sampled from {video_path.name}", file=sys.stderr)
             continue
 
-        images = [f.image for f in frames]
-        embs = encoder.encode_images(images, batch_size=args.batch_size)
+        total_sampled_frames += len(frames)
+        images_to_encode = []
+        frame_records: list[FrameRecord] = []
+        for f in frames:
+            views = generate_multiscale_views(
+                f.image,
+                tile_grid=args.tile_grid,
+                tile_overlap=args.tile_overlap,
+            )
+            for view in views:
+                images_to_encode.append(view.image)
+                frame_records.append(
+                    FrameRecord(
+                        video_id=f.video_id,
+                        frame_index=f.frame_index,
+                        time_s=f.time_s,
+                        region=view.region,
+                        bbox=view.bbox,
+                    )
+                )
+
+        embs = encoder.encode_images(images_to_encode, batch_size=args.batch_size)
         all_embeddings.append(embs)
-        all_records.extend(
-            FrameRecord(video_id=f.video_id, frame_index=f.frame_index, time_s=f.time_s)
-            for f in frames
-        )
+        all_records.extend(frame_records)
         print(
-            f"[index] {meta.video_id}: {len(frames)} frames sampled "
+            f"[index] {meta.video_id}: {len(frames)} frames x "
+            f"{len(images_to_encode) // len(frames)} views = {len(images_to_encode)} embeddings "
             f"(fps={meta.fps:.2f}, duration={meta.duration_s:.2f}s, "
             f"res={meta.width}x{meta.height})"
         )
@@ -68,6 +92,10 @@ def cmd_index(args: argparse.Namespace) -> int:
         "pretrained": encoder.pretrained,
         "device": encoder.device,
         "sample_fps": args.sample_fps,
+        "tile_grid": args.tile_grid,
+        "tile_overlap": args.tile_overlap,
+        "views_per_frame": 1 + (args.tile_grid ** 2 if args.tile_grid > 1 else 0),
+        "sampled_frames": total_sampled_frames,
         "batch_size": args.batch_size,
         "videos": video_summaries,
         "indexing_time_s": round(elapsed_s, 3),
@@ -77,7 +105,8 @@ def cmd_index(args: argparse.Namespace) -> int:
     size_bytes = index.save(args.out)
 
     print(
-        f"[index] Saved {index.size} embeddings (dim={index.embedding_dim}) to {args.out} "
+        f"[index] Saved {index.size} embeddings ({total_sampled_frames} frames, "
+        f"dim={index.embedding_dim}) to {args.out} "
         f"| size={size_bytes / 1024:.1f} KiB | time={elapsed_s:.2f}s | device={encoder.device}"
     )
     return 0
@@ -103,6 +132,8 @@ def cmd_search(args: argparse.Namespace) -> int:
         queries=queries,
         top_k=args.top_k,
         warmup=True,
+        fusion=args.fusion,
+        global_weight=args.global_weight,
     )
     save_answers(results, args.out)
 
@@ -113,11 +144,11 @@ def cmd_search(args: argparse.Namespace) -> int:
         best = res.best
         print(
             f"[search] {res.query.id}: {best.video_id} @ {best.time_s:.2f}s "
-            f"(score={best.score:.4f}, {res.latency_ms:.1f} ms) | {res.query.text}"
+            f"(score={best.score:.4f}, region={best.region}, {res.latency_ms:.1f} ms) | {res.query.text}"
         )
     print(
         f"[search] Wrote {len(results)} answers to {args.out} "
-        f"| mean warm latency={mean_latency:.1f} ms/query | device={encoder.device}"
+        f"| mean warm latency={mean_latency:.1f} ms/query | fusion={args.fusion} | device={encoder.device}"
     )
 
     if args.details_out:
@@ -191,6 +222,18 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="Compute device: auto, cpu, cuda, or mps (default: auto).",
     )
+    p_index.add_argument(
+        "--tile-grid",
+        type=int,
+        default=2,
+        help="Overlapping tile grid per frame (0=global only, 2=1 global + 2x2 tiles, default: 2).",
+    )
+    p_index.add_argument(
+        "--tile-overlap",
+        type=float,
+        default=0.2,
+        help="Overlap fraction between adjacent tiles in [0.0, 0.5) (default: 0.2).",
+    )
     p_index.set_defaults(func=cmd_index)
 
     p_search = subparsers.add_parser("search", help="Query a saved video index.")
@@ -217,6 +260,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--device",
         default="auto",
         help="Compute device: auto, cpu, cuda, or mps (default: auto).",
+    )
+    p_search.add_argument(
+        "--fusion",
+        choices=["max", "blend"],
+        default="blend",
+        help="Multi-scale view aggregation mode (default: blend).",
+    )
+    p_search.add_argument(
+        "--global-weight",
+        type=float,
+        default=0.3,
+        help="Weight on the global frame score when --fusion=blend (default: 0.3).",
     )
     p_search.add_argument(
         "--details-out",

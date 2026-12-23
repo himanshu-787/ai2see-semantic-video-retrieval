@@ -22,20 +22,30 @@ class FrameRecord:
     video_id: str
     frame_index: int
     time_s: float
+    region: str = "global"
+    bbox: tuple[float, float, float, float] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "video_id": self.video_id,
             "frame_index": self.frame_index,
             "time_s": self.time_s,
+            "region": self.region,
         }
+        if self.bbox is not None:
+            payload["bbox"] = [round(float(v), 4) for v in self.bbox]
+        return payload
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "FrameRecord":
+        raw_bbox = data.get("bbox")
+        bbox = tuple(float(v) for v in raw_bbox) if raw_bbox is not None else None
         return cls(
             video_id=str(data["video_id"]),
             frame_index=int(data["frame_index"]),
             time_s=float(data["time_s"]),
+            region=str(data.get("region", "global")),
+            bbox=bbox,  # type: ignore[arg-type]
         )
 
 

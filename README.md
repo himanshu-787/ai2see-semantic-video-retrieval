@@ -10,7 +10,7 @@ This system indexes video archives once using multimodal CLIP embeddings and ans
 |---|---|---|
 | **Stage 0** | CLIP research & methodology | Completed (`stage-0-research/clip-research.md`) |
 | **Stage 1** | Semantic video retrieval (baseline) | Completed (`stage-1-semantic-retrieval/README.md`) |
-| **Stage 2** | Small objects and interactions | Pending |
+| **Stage 2** | Small objects and interactions | Completed (`stage-2-small-objects/README.md`) |
 | **Stage 3** | Negative queries and rejection | Pending |
 | **Stage 4** | Temporal reasoning and optimization | Pending |
 
