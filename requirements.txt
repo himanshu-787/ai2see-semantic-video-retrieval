@@ -1,0 +1,11 @@
+# Core dependencies for AI2SEE Semantic Video Retrieval (Stage 1 baseline)
+torch>=2.0.0
+torchvision>=0.15.0
+open-clip-torch==2.24.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+
+# Testing
+pytest>=7.4.0
